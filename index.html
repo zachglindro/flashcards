@@ -172,6 +172,37 @@
         </div>
       </div>
 
+      <!-- Clear Learn Progress Modal -->
+      <div id="learn-clear-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+          <div class="modal-header">
+            <h3>Clear Learn Progress</h3>
+            <button class="modal-close" id="learn-clear-modal-close">
+              &times;
+            </button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Are you sure you want to clear all Learn progress? This action
+              cannot be undone.
+            </p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="learn-clear-modal-cancel">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-wrong"
+              id="learn-clear-modal-confirm"
+            >
+              Clear Progress
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Cram Mode -->
       <section id="cram-view" class="view">
         <h2>Cram Mode</h2>
@@ -238,9 +269,14 @@
             <input type="checkbox" id="learn-save" />
             Save Progress
           </label>
-          <button id="learn-start" class="btn btn-primary">
-            Start Learn Session
-          </button>
+          <div class="setup-actions">
+            <button id="learn-start" class="btn btn-primary">
+              Start Learn Session
+            </button>
+            <button id="learn-clear-progress" class="btn btn-wrong">
+              Clear Progress
+            </button>
+          </div>
         </div>
         <div id="learn-session" class="learn-session hidden">
           <div class="learn-progress">

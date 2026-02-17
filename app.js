@@ -579,12 +579,37 @@ let learnSession = {
 function initLearn() {
   const startBtn = document.getElementById("learn-start");
   const restartBtn = document.getElementById("learn-restart");
+  const clearProgressBtn = document.getElementById("learn-clear-progress");
   const card = document.getElementById("learn-card");
   const flipBtn = document.getElementById("learn-flip");
   const wrongBtn = document.getElementById("learn-wrong");
   const correctBtn = document.getElementById("learn-correct");
   const submitWrittenBtn = document.getElementById("learn-submit-written");
   const mcOptions = document.querySelectorAll(".mc-option");
+
+  // Clear progress modal handlers
+  const learnClearModal = document.getElementById("learn-clear-modal");
+  const learnClearModalClose = document.getElementById(
+    "learn-clear-modal-close",
+  );
+  const learnClearModalCancel = document.getElementById(
+    "learn-clear-modal-cancel",
+  );
+  const learnClearModalConfirm = document.getElementById(
+    "learn-clear-modal-confirm",
+  );
+  const learnClearOverlay = learnClearModal.querySelector(".modal-overlay");
+
+  learnClearModalClose.addEventListener("click", () => closeLearnClearModal());
+  learnClearModalCancel.addEventListener("click", () => closeLearnClearModal());
+  learnClearOverlay.addEventListener("click", () => closeLearnClearModal());
+  learnClearModalConfirm.addEventListener("click", () =>
+    confirmClearLearnProgress(),
+  );
+
+  clearProgressBtn.addEventListener("click", () => {
+    openLearnClearModal();
+  });
 
   startBtn.addEventListener("click", startLearnSession);
   restartBtn.addEventListener("click", () => {
@@ -884,6 +909,22 @@ function updateLearnProgress() {
 function completeLearnSession() {
   document.getElementById("learn-session").classList.add("hidden");
   document.getElementById("learn-complete").classList.remove("hidden");
+}
+
+// Learn Clear Progress Modal
+function openLearnClearModal() {
+  const modal = document.getElementById("learn-clear-modal");
+  modal.classList.remove("hidden");
+}
+
+function closeLearnClearModal() {
+  const modal = document.getElementById("learn-clear-modal");
+  modal.classList.add("hidden");
+}
+
+function confirmClearLearnProgress() {
+  clearLearnProgress();
+  closeLearnClearModal();
 }
 
 // ============================================
