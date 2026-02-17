@@ -68,6 +68,24 @@
           </div>
           <button type="submit" class="btn btn-primary">Add Flashcard</button>
         </form>
+        <div class="csv-import">
+          <div class="csv-import-divider">
+            <span>or</span>
+          </div>
+          <div class="csv-import-section">
+            <h3>Import from CSV</h3>
+            <p class="csv-hint">
+              Upload a CSV file with two columns: first column = front of card,
+              second column = back of card.
+            </p>
+            <input
+              type="file"
+              id="csv-import-input"
+              accept=".csv"
+              class="csv-file-input"
+            />
+          </div>
+        </div>
         <div id="create-message" class="message"></div>
       </section>
 

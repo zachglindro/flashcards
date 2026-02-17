@@ -279,6 +279,72 @@ body * {
   color: #991b1b;
 }
 
+.message.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* CSV Import */
+.csv-import {
+  margin-top: 1.5rem;
+}
+
+.csv-import-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.5rem 0;
+  color: var(--text-muted);
+}
+
+.csv-import-divider::before,
+.csv-import-divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--border);
+}
+
+.csv-import-divider span {
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+}
+
+.csv-import-section {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.csv-import-section h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.csv-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.csv-file-input {
+  display: block;
+  margin: 0 auto;
+  padding: 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  cursor: pointer;
+  width: 100%;
+  max-width: 300px;
+}
+
+.csv-file-input:hover {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
 /* Checkbox */
 .checkbox-label {
   display: flex;

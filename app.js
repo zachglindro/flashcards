@@ -127,6 +127,7 @@ function updateHomeCardCount() {
 function initCreate() {
   const form = document.getElementById("create-form");
   const message = document.getElementById("create-message");
+  const csvInput = document.getElementById("csv-import-input");
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -142,6 +143,117 @@ function initCreate() {
     form.reset();
     showMessage(message, "Flashcard added successfully!", "success");
   });
+
+  csvInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      showMessage(message, "Please select a valid CSV file.", "error");
+      csvInput.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target.result;
+      importFromCsv(result, message);
+      csvInput.value = "";
+    };
+    reader.onerror = () => {
+      showMessage(message, "Error reading file.", "error");
+      csvInput.value = "";
+    };
+    reader.readAsText(file);
+  });
+}
+
+function parseCsvLine(line) {
+  const fields = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    const nextChar = line[i + 1];
+
+    if (inQuotes) {
+      if (char === '"' && nextChar === '"') {
+        current += '"';
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        current += char;
+      }
+    } else {
+      if (char === '"') {
+        inQuotes = true;
+      } else if (char === ",") {
+        fields.push(current.trim());
+        current = "";
+      } else {
+        current += char;
+      }
+    }
+  }
+  fields.push(current.trim());
+  return fields;
+}
+
+function importFromCsv(content, messageElement) {
+  const lines = content.split(/\r?\n/).filter((line) => line.trim() !== "");
+  const validCards = [];
+  const invalidRows = [];
+
+  lines.forEach((line, index) => {
+    const fields = parseCsvLine(line);
+    const rowNumber = index + 1;
+
+    if (fields.length < 2) {
+      invalidRows.push({ row: rowNumber, reason: "less than 2 fields" });
+    } else if (fields.length > 2) {
+      invalidRows.push({ row: rowNumber, reason: "more than 2 fields" });
+    } else if (!fields[0].trim() || !fields[1].trim()) {
+      invalidRows.push({ row: rowNumber, reason: "empty field" });
+    } else {
+      validCards.push({ front: fields[0], back: fields[1] });
+    }
+  });
+
+  let importedCount = 0;
+  if (validCards.length > 0) {
+    validCards.forEach((card) => {
+      addFlashcard(card.front, card.back);
+    });
+    importedCount = validCards.length;
+  }
+
+  let warningMessage = "";
+  if (invalidRows.length > 0) {
+    const rowNumbers = invalidRows
+      .map((item) => `Row ${item.row} (${item.reason})`)
+      .join("; ");
+    warningMessage = `Warning: ${invalidRows.length} row(s) had incorrect format: ${rowNumbers}`;
+  }
+
+  if (importedCount > 0 && warningMessage) {
+    showMessage(
+      messageElement,
+      `Imported ${importedCount} flashcard(s). ${warningMessage}`,
+      "warning",
+    );
+  } else if (importedCount > 0) {
+    showMessage(
+      messageElement,
+      `Successfully imported ${importedCount} flashcard(s)!`,
+      "success",
+    );
+  } else if (warningMessage) {
+    showMessage(messageElement, warningMessage, "warning");
+  } else {
+    showMessage(messageElement, "No valid flashcards found in CSV.", "error");
+  }
 }
 
 function showMessage(element, text, type) {
