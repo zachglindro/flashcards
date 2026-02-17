@@ -13,6 +13,7 @@
   --wrong-hover: #dc2626;
   --bg: #f8fafc;
   --card-bg: #ffffff;
+  --card-back: #e0e7ff;
   --text: #1e293b;
   --text-muted: #64748b;
   --border: #e2e8f0;
@@ -27,6 +28,7 @@
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --border: #334155;
+  --card-back: #334155;
   --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
   --shadow-lg:
     0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
@@ -427,8 +429,8 @@ body * {
 
 .flashcard-back {
   transform: rotateY(180deg);
-  background: var(--primary);
-  color: white;
+  background: var(--card-back);
+  color: var(--text);
 }
 
 .flashcard-front p,
