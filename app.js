@@ -416,6 +416,9 @@ function completeCramSession() {
 let learnSession = {
   cards: [],
   progress: {}, // cardId -> state
+  queue: [],
+  wrongQueue: [],
+  runthrough: 1,
   currentCard: null,
   currentCardState: null,
   saveProgress: false,
@@ -508,7 +511,15 @@ function startLearnSession() {
   });
 
   learnSession.cards = cards;
+  learnSession.wrongQueue = [];
+  learnSession.runthrough = 1;
   learnSession.cardFlipped = false;
+
+  // Initialize queue with all active cards (not yet learned)
+  const activeCards = cards.filter(
+    (c) => learnSession.progress[c.id] !== CardState.LEARNED,
+  );
+  learnSession.queue = shuffle(activeCards);
 
   document.getElementById("learn-setup").classList.add("hidden");
   document.getElementById("learn-session").classList.remove("hidden");
@@ -518,19 +529,32 @@ function startLearnSession() {
 }
 
 function nextLearnCard() {
-  // Get cards that aren't learned
-  const activeCards = learnSession.cards.filter(
-    (c) => learnSession.progress[c.id] !== CardState.LEARNED,
-  );
-
-  if (activeCards.length === 0) {
-    completeLearnSession();
+  if (learnSession.queue.length === 0) {
+    // End of runthrough
+    if (learnSession.wrongQueue.length > 0) {
+      // Start new runthrough with wrong cards
+      learnSession.queue = shuffle(learnSession.wrongQueue);
+      learnSession.wrongQueue = [];
+      learnSession.runthrough++;
+      nextLearnCard();
+    } else {
+      // Check if any cards remain unlearned
+      const activeCards = learnSession.cards.filter(
+        (c) => learnSession.progress[c.id] !== CardState.LEARNED,
+      );
+      if (activeCards.length === 0) {
+        completeLearnSession();
+        return;
+      }
+      // Start new runthrough with remaining active cards
+      learnSession.queue = shuffle(activeCards);
+      learnSession.runthrough++;
+      nextLearnCard();
+    }
     return;
   }
 
-  // Shuffle and pick a card
-  const shuffled = shuffle(activeCards);
-  learnSession.currentCard = shuffled[0];
+  learnSession.currentCard = learnSession.queue.shift();
   learnSession.currentCardState =
     learnSession.progress[learnSession.currentCard.id];
   learnSession.cardFlipped = false;
@@ -597,7 +621,6 @@ function setupMultipleChoice() {
 
 function showMultipleChoiceFeedback(isCorrect, selectedIndex) {
   const buttons = document.querySelectorAll(".mc-option");
-  const feedbackEl = document.getElementById("learn-mc-feedback");
   const correctAnswer = learnSession.currentCard.back;
 
   // Disable all buttons
@@ -615,16 +638,6 @@ function showMultipleChoiceFeedback(isCorrect, selectedIndex) {
       btn.classList.add("incorrect");
     }
   });
-
-  // Show feedback message
-  if (isCorrect) {
-    feedbackEl.textContent = "✓ Correct!";
-    feedbackEl.className = "mc-feedback correct";
-  } else {
-    feedbackEl.textContent = "✗ Incorrect. The correct answer is shown in green.";
-    feedbackEl.className = "mc-feedback incorrect";
-  }
-  document.getElementById("learn-mc-feedback").classList.remove("hidden");
 
   // Delay before moving to next card
   setTimeout(() => {
@@ -678,6 +691,8 @@ function handleLearnAnswer(isCorrect) {
         newState = CardState.WRITTEN;
         break;
     }
+
+    learnSession.wrongQueue.push(learnSession.currentCard);
   }
 
   learnSession.progress[cardId] = newState;
@@ -709,6 +724,10 @@ function updateLearnProgress() {
     counts[CardState.WRITTEN];
   document.getElementById("learn-learned-count").textContent =
     counts[CardState.LEARNED];
+  document.getElementById("learn-runthrough").textContent =
+    learnSession.runthrough;
+  document.getElementById("learn-remaining").textContent =
+    learnSession.queue.length + learnSession.wrongQueue.length;
 }
 
 function completeLearnSession() {
