@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cram - Flashcard Learning</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Cram</h1>
+      <nav class="nav">
+        <button class="nav-btn" data-view="home">Home</button>
+        <button class="nav-btn" data-view="create">Create</button>
+        <button class="nav-btn" data-view="view">View</button>
+        <button class="nav-btn" data-view="cram">Cram</button>
+        <button class="nav-btn" data-view="learn">Learn</button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- Home View -->
+      <section id="home-view" class="view active">
+        <div class="home-content">
+          <h2>Welcome to Cram</h2>
+          <p>
+            Create flashcards and master them with different learning modes.
+          </p>
+          <div class="card-count">
+            <span id="total-cards">0</span> flashcards created
+          </div>
+          <div class="home-actions">
+            <button class="btn btn-primary" data-view="create">
+              Create Flashcards
+            </button>
+            <button class="btn" data-view="cram">Start Cram Session</button>
+            <button class="btn" data-view="learn">Start Learn Session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Create View -->
+      <section id="create-view" class="view">
+        <h2>Create Flashcards</h2>
+        <form id="create-form" class="create-form">
+          <div class="form-group">
+            <label for="front-input">Front (Question)</label>
+            <textarea
+              id="front-input"
+              placeholder="Enter the question..."
+              required
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="back-input">Back (Answer)</label>
+            <textarea
+              id="back-input"
+              placeholder="Enter the answer..."
+              required
+            ></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Flashcard</button>
+        </form>
+        <div id="create-message" class="message"></div>
+      </section>
+
+      <!-- View Mode -->
+      <section id="view-view" class="view">
+        <h2>View Flashcards</h2>
+        <div class="view-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="view-random" />
+            Random Order
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="view-repeat" />
+            Repeat
+          </label>
+        </div>
+        <div id="view-cards" class="cards-container"></div>
+        <div id="view-controls" class="view-controls">
+          <button id="view-prev" class="btn">Previous</button>
+          <span id="view-progress">0 / 0</span>
+          <button id="view-next" class="btn">Next</button>
+        </div>
+      </section>
+
+      <!-- Cram Mode -->
+      <section id="cram-view" class="view">
+        <h2>Cram Mode</h2>
+        <div id="cram-setup" class="cram-setup">
+          <p>
+            Test yourself on all flashcards. Wrong answers will be repeated.
+          </p>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cram-save" />
+            Save Progress
+          </label>
+          <button id="cram-start" class="btn btn-primary">
+            Start Cram Session
+          </button>
+        </div>
+        <div id="cram-session" class="cram-session hidden">
+          <div class="cram-progress">
+            <span>Runthrough: <span id="cram-runthrough">1</span></span>
+            <span>Remaining: <span id="cram-remaining">0</span></span>
+          </div>
+          <div class="card-display">
+            <div class="flashcard" id="cram-card">
+              <div class="flashcard-inner">
+                <div class="flashcard-front">
+                  <p id="cram-front"></p>
+                </div>
+                <div class="flashcard-back">
+                  <p id="cram-back"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cram-controls">
+            <button id="cram-show" class="btn btn-primary">Show Answer</button>
+            <div id="cram-answer-controls" class="hidden">
+              <button id="cram-wrong" class="btn btn-wrong">Wrong</button>
+              <button id="cram-correct" class="btn btn-correct">Correct</button>
+            </div>
+          </div>
+        </div>
+        <div id="cram-complete" class="cram-complete hidden">
+          <h3>Session Complete!</h3>
+          <p>You've mastered all flashcards in this session.</p>
+          <button id="cram-restart" class="btn btn-primary">
+            Start New Session
+          </button>
+        </div>
+      </section>
+
+      <!-- Learn Mode -->
+      <section id="learn-view" class="view">
+        <h2>Learn Mode</h2>
+        <div id="learn-setup" class="learn-setup">
+          <p>
+            Progress through flashcards: Multiple Choice → Flip → Written →
+            Learned
+          </p>
+          <label class="checkbox-label">
+            <input type="checkbox" id="learn-save" />
+            Save Progress
+          </label>
+          <button id="learn-start" class="btn btn-primary">
+            Start Learn Session
+          </button>
+        </div>
+        <div id="learn-session" class="learn-session hidden">
+          <div class="learn-progress">
+            <span>Multiple Choice: <span id="learn-mc-count">0</span></span>
+            <span>Flip: <span id="learn-flip-count">0</span></span>
+            <span>Written: <span id="learn-written-count">0</span></span>
+            <span>Learned: <span id="learn-learned-count">0</span></span>
+          </div>
+          <div class="card-display">
+            <div class="flashcard" id="learn-card">
+              <div class="flashcard-inner">
+                <div class="flashcard-front">
+                  <p id="learn-front"></p>
+                </div>
+                <div class="flashcard-back">
+                  <p id="learn-back"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multiple Choice -->
+          <div id="learn-mc-options" class="mc-options hidden">
+            <button class="mc-option btn" data-option="0"></button>
+            <button class="mc-option btn" data-option="1"></button>
+            <button class="mc-option btn" data-option="2"></button>
+            <button class="mc-option btn" data-option="3"></button>
+          </div>
+
+          <!-- Flip Controls -->
+          <div id="learn-flip-controls" class="flip-controls hidden">
+            <button id="learn-flip" class="btn btn-primary">Flip Card</button>
+            <div id="learn-flip-answer" class="hidden">
+              <button id="learn-wrong" class="btn btn-wrong">Wrong</button>
+              <button id="learn-correct" class="btn btn-correct">
+                Correct
+              </button>
+            </div>
+          </div>
+
+          <!-- Written Input -->
+          <div id="learn-written-input" class="written-input hidden">
+            <input
+              type="text"
+              id="learn-written-answer"
+              placeholder="Type your answer..."
+              autocomplete="off"
+            />
+            <button id="learn-submit-written" class="btn btn-primary">
+              Submit
+            </button>
+          </div>
+        </div>
+        <div id="learn-complete" class="learn-complete hidden">
+          <h3>Session Complete!</h3>
+          <p>You've learned all flashcards!</p>
+          <button id="learn-restart" class="btn btn-primary">
+            Start New Session
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
