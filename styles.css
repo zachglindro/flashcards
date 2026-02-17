@@ -531,6 +531,13 @@ body * {
   margin-bottom: 1rem;
 }
 
+.setup-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 /* Cram & Learn Progress */
 .cram-progress,
 .learn-progress {

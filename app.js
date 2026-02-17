@@ -5,6 +5,7 @@
 const STORAGE_KEYS = {
   FLASHCARDS: "cram_flashcards",
   LEARN_PROGRESS: "cram_learn_progress",
+  CRAM_PROGRESS: "cram_cram_progress",
 };
 
 const CardState = {
@@ -66,6 +67,19 @@ function saveLearnProgress(progress) {
 
 function clearLearnProgress() {
   localStorage.removeItem(STORAGE_KEYS.LEARN_PROGRESS);
+}
+
+function getCramProgress() {
+  const data = localStorage.getItem(STORAGE_KEYS.CRAM_PROGRESS);
+  return data ? JSON.parse(data) : [];
+}
+
+function saveCramProgress(completed) {
+  localStorage.setItem(STORAGE_KEYS.CRAM_PROGRESS, JSON.stringify(completed));
+}
+
+function clearCramProgress() {
+  localStorage.removeItem(STORAGE_KEYS.CRAM_PROGRESS);
 }
 
 // ============================================
@@ -402,6 +416,7 @@ function escapeHtml(text) {
 let cramSession = {
   queue: [],
   wrongQueue: [],
+  completed: [],
   runthrough: 1,
   currentCard: null,
   saveProgress: false,
@@ -410,6 +425,7 @@ let cramSession = {
 function initCram() {
   const startBtn = document.getElementById("cram-start");
   const restartBtn = document.getElementById("cram-restart");
+  const clearProgressBtn = document.getElementById("cram-clear-progress");
   const showBtn = document.getElementById("cram-show");
   const wrongBtn = document.getElementById("cram-wrong");
   const correctBtn = document.getElementById("cram-correct");
@@ -419,6 +435,12 @@ function initCram() {
   restartBtn.addEventListener("click", () => {
     document.getElementById("cram-complete").classList.add("hidden");
     document.getElementById("cram-setup").classList.remove("hidden");
+  });
+  clearProgressBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to clear all Cram progress?")) {
+      clearCramProgress();
+      alert("Cram progress cleared!");
+    }
   });
 
   card.addEventListener("click", () => {
@@ -449,7 +471,19 @@ function startCramSession() {
   }
 
   cramSession.saveProgress = document.getElementById("cram-save").checked;
-  cramSession.queue = shuffle(cards);
+  cramSession.completed = cramSession.saveProgress ? getCramProgress() : [];
+
+  // Filter out already completed cards
+  const remainingCards = cards.filter(
+    (card) => !cramSession.completed.includes(card.id),
+  );
+
+  if (remainingCards.length === 0) {
+    alert("All cards have been completed! Start a new session to reset.");
+    return;
+  }
+
+  cramSession.queue = shuffle(remainingCards);
   cramSession.wrongQueue = [];
   cramSession.runthrough = 1;
   cramSession.currentCard = null;
@@ -502,8 +536,13 @@ function handleCramAnswer(isCorrect) {
 
   if (!isCorrect) {
     cramSession.wrongQueue.push(cramSession.currentCard);
+  } else {
+    // Card answered correctly - mark as completed
+    cramSession.completed.push(cramSession.currentCard.id);
+    if (cramSession.saveProgress) {
+      saveCramProgress(cramSession.completed);
+    }
   }
-  // If correct, card is removed from session
 
   cramSession.currentCard = null;
   nextCramCard();
