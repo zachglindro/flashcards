@@ -513,6 +513,41 @@ body * {
   align-items: center;
 }
 
+.mc-option.correct {
+  background: var(--correct) !important;
+  border-color: var(--correct) !important;
+  color: white !important;
+}
+
+.mc-option.incorrect {
+  background: var(--wrong) !important;
+  border-color: var(--wrong) !important;
+  color: white !important;
+}
+
+.mc-option.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.mc-feedback {
+  text-align: center;
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.mc-feedback.correct {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.mc-feedback.incorrect {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 /* Written Input */
 .written-input {
   display: flex;

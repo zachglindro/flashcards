@@ -474,7 +474,7 @@ function initLearn() {
       const options = learnSession.currentOptions;
       const selectedOption = options[index];
       const isCorrect = selectedOption === learnSession.currentCard.back;
-      handleLearnAnswer(isCorrect);
+      showMultipleChoiceFeedback(isCorrect, index);
     });
   });
 }
@@ -588,9 +588,48 @@ function setupMultipleChoice() {
   const buttons = document.querySelectorAll(".mc-option");
   buttons.forEach((btn, i) => {
     btn.textContent = options[i];
+    btn.classList.remove("correct", "incorrect", "disabled");
   });
 
   document.getElementById("learn-mc-options").classList.remove("hidden");
+  document.getElementById("learn-mc-feedback").classList.add("hidden");
+}
+
+function showMultipleChoiceFeedback(isCorrect, selectedIndex) {
+  const buttons = document.querySelectorAll(".mc-option");
+  const feedbackEl = document.getElementById("learn-mc-feedback");
+  const correctAnswer = learnSession.currentCard.back;
+
+  // Disable all buttons
+  buttons.forEach((btn) => {
+    btn.classList.add("disabled");
+  });
+
+  // Highlight selected and correct answers
+  buttons.forEach((btn, i) => {
+    const optionText = learnSession.currentOptions[i];
+    if (optionText === correctAnswer) {
+      btn.classList.add("correct");
+    }
+    if (i === selectedIndex && !isCorrect) {
+      btn.classList.add("incorrect");
+    }
+  });
+
+  // Show feedback message
+  if (isCorrect) {
+    feedbackEl.textContent = "✓ Correct!";
+    feedbackEl.className = "mc-feedback correct";
+  } else {
+    feedbackEl.textContent = "✗ Incorrect. The correct answer is shown in green.";
+    feedbackEl.className = "mc-feedback incorrect";
+  }
+  document.getElementById("learn-mc-feedback").classList.remove("hidden");
+
+  // Delay before moving to next card
+  setTimeout(() => {
+    handleLearnAnswer(isCorrect);
+  }, 1500);
 }
 
 function flipLearnCard() {
