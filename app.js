@@ -431,16 +431,32 @@ function initCram() {
   const correctBtn = document.getElementById("cram-correct");
   const card = document.getElementById("cram-card");
 
+  // Clear progress modal handlers
+  const cramClearModal = document.getElementById("cram-clear-modal");
+  const cramClearModalClose = document.getElementById("cram-clear-modal-close");
+  const cramClearModalCancel = document.getElementById(
+    "cram-clear-modal-cancel",
+  );
+  const cramClearModalConfirm = document.getElementById(
+    "cram-clear-modal-confirm",
+  );
+  const cramClearOverlay = cramClearModal.querySelector(".modal-overlay");
+
+  cramClearModalClose.addEventListener("click", () => closeCramClearModal());
+  cramClearModalCancel.addEventListener("click", () => closeCramClearModal());
+  cramClearOverlay.addEventListener("click", () => closeCramClearModal());
+  cramClearModalConfirm.addEventListener("click", () =>
+    confirmClearCramProgress(),
+  );
+
+  clearProgressBtn.addEventListener("click", () => {
+    openCramClearModal();
+  });
+
   startBtn.addEventListener("click", startCramSession);
   restartBtn.addEventListener("click", () => {
     document.getElementById("cram-complete").classList.add("hidden");
     document.getElementById("cram-setup").classList.remove("hidden");
-  });
-  clearProgressBtn.addEventListener("click", () => {
-    if (confirm("Are you sure you want to clear all Cram progress?")) {
-      clearCramProgress();
-      alert("Cram progress cleared!");
-    }
   });
 
   card.addEventListener("click", () => {
@@ -466,7 +482,7 @@ function initCram() {
 function startCramSession() {
   const cards = getFlashcards();
   if (cards.length === 0) {
-    alert("Please create some flashcards first!");
+    showMessageModal("No Flashcards", "Please create some flashcards first!");
     return;
   }
 
@@ -479,7 +495,10 @@ function startCramSession() {
   );
 
   if (remainingCards.length === 0) {
-    alert("All cards have been completed! Start a new session to reset.");
+    showMessageModal(
+      "All Completed",
+      "All cards have been completed! Start a new session to reset.",
+    );
     return;
   }
 
@@ -558,6 +577,23 @@ function updateCramProgress() {
 function completeCramSession() {
   document.getElementById("cram-session").classList.add("hidden");
   document.getElementById("cram-complete").classList.remove("hidden");
+}
+
+// Cram Clear Progress Modal
+function openCramClearModal() {
+  const modal = document.getElementById("cram-clear-modal");
+  modal.classList.remove("hidden");
+}
+
+function closeCramClearModal() {
+  const modal = document.getElementById("cram-clear-modal");
+  modal.classList.add("hidden");
+}
+
+function confirmClearCramProgress() {
+  clearCramProgress();
+  closeCramClearModal();
+  showMessageModal("Success", "Cram progress cleared!");
 }
 
 // ============================================
@@ -661,12 +697,15 @@ function initLearn() {
 function startLearnSession() {
   const cards = getFlashcards();
   if (cards.length === 0) {
-    alert("Please create some flashcards first!");
+    showMessageModal("No Flashcards", "Please create some flashcards first!");
     return;
   }
 
   if (cards.length < 4) {
-    alert("Please create at least 4 flashcards for Learn mode.");
+    showMessageModal(
+      "Not Enough Flashcards",
+      "Please create at least 4 flashcards for Learn mode.",
+    );
     return;
   }
 
@@ -927,6 +966,19 @@ function confirmClearLearnProgress() {
   closeLearnClearModal();
 }
 
+// Message Modal
+function showMessageModal(title, message) {
+  document.getElementById("message-modal-title").textContent = title;
+  document.getElementById("message-modal-body").textContent = message;
+  const modal = document.getElementById("message-modal");
+  modal.classList.remove("hidden");
+}
+
+function closeMessageModal() {
+  const modal = document.getElementById("message-modal");
+  modal.classList.add("hidden");
+}
+
 // ============================================
 // Initialization
 // ============================================
@@ -972,6 +1024,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (view) switchView(view);
     });
   });
+
+  // Message modal handlers
+  const messageModalClose = document.getElementById("message-modal-close");
+  const messageModalOk = document.getElementById("message-modal-ok");
+  const messageOverlay = document
+    .getElementById("message-modal")
+    .querySelector(".modal-overlay");
+
+  messageModalClose.addEventListener("click", () => closeMessageModal());
+  messageModalOk.addEventListener("click", () => closeMessageModal());
+  messageOverlay.addEventListener("click", () => closeMessageModal());
 
   // Initialize features
   initCreate();
