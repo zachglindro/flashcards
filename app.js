@@ -160,12 +160,6 @@ let viewCards = [];
 let deleteCardId = null;
 
 function initView() {
-  const randomCheckbox = document.getElementById("view-random");
-  const showAllCheckbox = document.getElementById("view-show-all");
-
-  randomCheckbox.addEventListener("change", loadViewCards);
-  showAllCheckbox.addEventListener("change", loadViewCards);
-
   // Edit modal handlers
   const editModal = document.getElementById("edit-modal");
   const editForm = document.getElementById("edit-form");
@@ -196,16 +190,11 @@ function initView() {
 }
 
 function loadViewCards() {
-  const random = document.getElementById("view-random").checked;
   const container = document.getElementById("view-cards");
   const emptyState = document.getElementById("view-empty");
   const totalSpan = document.getElementById("view-total");
 
   let cards = getFlashcards();
-
-  if (random) {
-    cards = shuffle(cards);
-  }
 
   viewCards = cards;
   totalSpan.textContent = cards.length;
