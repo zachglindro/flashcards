@@ -43,10 +43,16 @@ body {
   gap: 1rem;
 }
 
-.header h1 {
+.header h1,
+.header-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--primary);
+  text-decoration: none;
+}
+
+.header-title:hover {
+  opacity: 0.9;
 }
 
 .nav {
