@@ -42,6 +42,19 @@ function deleteFlashcard(id) {
   saveFlashcards(filtered);
 }
 
+function updateFlashcard(id, front, back) {
+  const cards = getFlashcards();
+  const card = cards.find((c) => c.id === id);
+  if (card) {
+    card.front = front.trim();
+    card.back = back.trim();
+    card.updatedAt = new Date().toISOString();
+    saveFlashcards(cards);
+    return card;
+  }
+  return null;
+}
+
 function getLearnProgress() {
   const data = localStorage.getItem(STORAGE_KEYS.LEARN_PROGRESS);
   return data ? JSON.parse(data) : {};
@@ -144,37 +157,49 @@ function showMessage(element, text, type) {
 // ============================================
 
 let viewCards = [];
-let viewIndex = 0;
+let deleteCardId = null;
 
 function initView() {
   const randomCheckbox = document.getElementById("view-random");
-  const repeatCheckbox = document.getElementById("view-repeat");
-  const cardsContainer = document.getElementById("view-cards");
-  const prevBtn = document.getElementById("view-prev");
-  const nextBtn = document.getElementById("view-next");
-  const progressSpan = document.getElementById("view-progress");
+  const showAllCheckbox = document.getElementById("view-show-all");
 
   randomCheckbox.addEventListener("change", loadViewCards);
-  repeatCheckbox.addEventListener("change", loadViewCards);
+  showAllCheckbox.addEventListener("change", loadViewCards);
 
-  prevBtn.addEventListener("click", () => {
-    if (viewIndex > 0) {
-      viewIndex--;
-      renderViewCard();
-    }
+  // Edit modal handlers
+  const editModal = document.getElementById("edit-modal");
+  const editForm = document.getElementById("edit-form");
+  const editModalClose = document.getElementById("edit-modal-close");
+  const editModalCancel = document.getElementById("edit-modal-cancel");
+  const modalOverlay = editModal.querySelector(".modal-overlay");
+
+  editModalClose.addEventListener("click", () => closeEditModal());
+  editModalCancel.addEventListener("click", () => closeEditModal());
+  modalOverlay.addEventListener("click", () => closeEditModal());
+
+  editForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveEditCard();
   });
 
-  nextBtn.addEventListener("click", () => {
-    if (viewIndex < viewCards.length - 1) {
-      viewIndex++;
-      renderViewCard();
-    }
-  });
+  // Delete modal handlers
+  const deleteModal = document.getElementById("delete-modal");
+  const deleteModalClose = document.getElementById("delete-modal-close");
+  const deleteModalCancel = document.getElementById("delete-modal-cancel");
+  const deleteModalConfirm = document.getElementById("delete-modal-confirm");
+  const deleteOverlay = deleteModal.querySelector(".modal-overlay");
+
+  deleteModalClose.addEventListener("click", () => closeDeleteModal());
+  deleteModalCancel.addEventListener("click", () => closeDeleteModal());
+  deleteOverlay.addEventListener("click", () => closeDeleteModal());
+  deleteModalConfirm.addEventListener("click", () => confirmDeleteCard());
 }
 
 function loadViewCards() {
   const random = document.getElementById("view-random").checked;
-  const repeat = document.getElementById("view-repeat").checked;
+  const container = document.getElementById("view-cards");
+  const emptyState = document.getElementById("view-empty");
+  const totalSpan = document.getElementById("view-total");
 
   let cards = getFlashcards();
 
@@ -182,42 +207,85 @@ function loadViewCards() {
     cards = shuffle(cards);
   }
 
-  if (repeat && cards.length > 0) {
-    // Duplicate cards for repeat mode
-    cards = [...cards, ...cards];
-  }
-
   viewCards = cards;
-  viewIndex = 0;
-  renderViewCard();
-}
+  totalSpan.textContent = cards.length;
 
-function renderViewCard() {
-  const container = document.getElementById("view-cards");
-  const progressSpan = document.getElementById("view-progress");
-  const prevBtn = document.getElementById("view-prev");
-  const nextBtn = document.getElementById("view-next");
-
-  if (viewCards.length === 0) {
-    container.innerHTML =
-      '<p class="no-cards">No flashcards created yet. Create some first!</p>';
-    progressSpan.textContent = "0 / 0";
-    prevBtn.disabled = true;
-    nextBtn.disabled = true;
+  if (cards.length === 0) {
+    container.innerHTML = "";
+    emptyState.classList.remove("hidden");
     return;
   }
 
-  const card = viewCards[viewIndex];
-  container.innerHTML = `
-        <div class="card-item">
-            <div class="front">${escapeHtml(card.front)}</div>
-            <div class="back">${escapeHtml(card.back)}</div>
-        </div>
-    `;
+  emptyState.classList.add("hidden");
+  container.innerHTML = "";
 
-  progressSpan.textContent = `${viewIndex + 1} / ${viewCards.length}`;
-  prevBtn.disabled = viewIndex === 0;
-  nextBtn.disabled = viewIndex === viewCards.length - 1;
+  cards.forEach((card) => {
+    const cardEl = document.createElement("div");
+    cardEl.className = "card-item";
+    cardEl.innerHTML = `
+      <div class="front">${escapeHtml(card.front)}</div>
+      <div class="back">${escapeHtml(card.back)}</div>
+      <div class="card-item-actions">
+        <button class="btn" onclick="openEditModal('${card.id}')">Edit</button>
+        <button class="btn btn-wrong" onclick="openDeleteModal('${card.id}')">Delete</button>
+      </div>
+    `;
+    container.appendChild(cardEl);
+  });
+}
+
+function openEditModal(cardId) {
+  const card = viewCards.find((c) => c.id === cardId);
+  if (!card) return;
+
+  document.getElementById("edit-card-id").value = card.id;
+  document.getElementById("edit-front-input").value = card.front;
+  document.getElementById("edit-back-input").value = card.back;
+
+  const modal = document.getElementById("edit-modal");
+  modal.classList.remove("hidden");
+  document.getElementById("edit-front-input").focus();
+}
+
+function closeEditModal() {
+  const modal = document.getElementById("edit-modal");
+  modal.classList.add("hidden");
+  document.getElementById("edit-form").reset();
+}
+
+function saveEditCard() {
+  const id = document.getElementById("edit-card-id").value;
+  const front = document.getElementById("edit-front-input").value;
+  const back = document.getElementById("edit-back-input").value;
+
+  if (!front.trim() || !back.trim()) {
+    return;
+  }
+
+  updateFlashcard(id, front, back);
+  closeEditModal();
+  loadViewCards();
+}
+
+function openDeleteModal(cardId) {
+  deleteCardId = cardId;
+  const modal = document.getElementById("delete-modal");
+  modal.classList.remove("hidden");
+}
+
+function closeDeleteModal() {
+  const modal = document.getElementById("delete-modal");
+  modal.classList.add("hidden");
+  deleteCardId = null;
+}
+
+function confirmDeleteCard() {
+  if (deleteCardId) {
+    deleteFlashcard(deleteCardId);
+    closeDeleteModal();
+    loadViewCards();
+    updateHomeCardCount();
+  }
 }
 
 function escapeHtml(text) {
