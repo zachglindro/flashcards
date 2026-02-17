@@ -681,7 +681,40 @@ function completeLearnSession() {
 // Initialization
 // ============================================
 
+// ============================================
+// Theme / Dark Mode
+// ============================================
+
+const THEME_STORAGE_KEY = "cram_theme";
+
+function initTheme() {
+  const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const theme = storedTheme || (prefersDark ? "dark" : "light");
+  setTheme(theme);
+
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIcon = themeToggle.querySelector(".theme-icon");
+  themeToggle.addEventListener("click", () => {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+    setTheme(newTheme);
+  });
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  const themeIcon = document.querySelector(".theme-icon");
+  if (themeIcon) {
+    themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  // Initialize theme
+  initTheme();
+
   // Navigation
   document.querySelectorAll(".nav-btn, [data-view]").forEach((el) => {
     el.addEventListener("click", () => {
