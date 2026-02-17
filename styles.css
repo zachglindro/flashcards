@@ -253,11 +253,24 @@ body {
   cursor: pointer;
 }
 
+/* View Header */
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.view-header h2 {
+  margin-bottom: 0;
+}
+
 /* View Options */
 .view-options {
   display: flex;
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -663,10 +676,9 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .view-options {
+  .view-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
   }
 
   .card-count-inline {
